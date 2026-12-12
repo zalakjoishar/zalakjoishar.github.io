@@ -37,18 +37,15 @@ This email was sent from your portfolio contact form.
 2. Copy your **Public Key** (e.g., `abcdefghijklmnop`)
 
 ## Step 5: Update script.js
-Open `script.js` and replace these three values:
+Open `script.js`. The three values are at the top of the file:
 
-1. Line 88: Replace `YOUR_PUBLIC_KEY` with your Public Key
-2. Line 121: Replace `YOUR_SERVICE_ID` with your Service ID  
-3. Line 121: Replace `YOUR_TEMPLATE_ID` with your Template ID
-
-Example:
 ```javascript
-emailjs.init("abcdefghijklmnop"); // Your Public Key
-
-emailjs.send('service_abc123', 'template_xyz789', templateParams)
+const EMAILJS_PUBLIC_KEY = 'your_public_key';
+const EMAILJS_SERVICE_ID = 'service_abc123';
+const EMAILJS_TEMPLATE_ID = 'template_xyz789';
 ```
+
+If the form shows "Oops! Something went wrong", open the browser console (F12). The error text from EmailJS tells you which part is wrong. A common one is the Gmail service losing its connection: in the EmailJS dashboard, open **Email Services**, then reconnect Gmail.
 
 ## Step 6: Test the Form
 1. Open your portfolio in a browser
@@ -57,5 +54,7 @@ emailjs.send('service_abc123', 'template_xyz789', templateParams)
 4. Check your email inbox for the message
 
 That's it! Your contact form should now work.
+
+
 
 

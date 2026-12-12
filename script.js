@@ -98,16 +98,35 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
+// EmailJS settings (see EMAILJS_SETUP.md)
+const EMAILJS_PUBLIC_KEY = 'Er8d7F75OxvpiW1mN';
+const EMAILJS_SERVICE_ID = 'service_7r9paev';
+const EMAILJS_TEMPLATE_ID = 'template_pi4ou85';
+const CONTACT_EMAIL = 'zalakjoishar@gmail.com';
+
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
     highlightNavLink();
+    const yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
     initEmailJS();
     initContactForm();
 });
 
-// Initialize EmailJS
+// Initialize EmailJS. If the EmailJS script didn't load (ad blocker, offline,
+// blocked CDN), don't crash: the form falls back to opening an email draft.
 function initEmailJS() {
-    emailjs.init("Er8d7F75OxvpiW1mN"); // Replace with your EmailJS Public Key
+    if (typeof emailjs === 'undefined') {
+        console.warn('EmailJS did not load; contact form will use an email draft instead.');
+        return false;
+    }
+    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+    return true;
+}
+
+function openMailDraft(name, email, subject, message) {
+    const body = `${message}\n\n— ${name} (${email})`;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 // Contact Form Handler
@@ -124,7 +143,18 @@ function initContactForm() {
             const email = document.getElementById('email').value;
             const subject = document.getElementById('subject').value;
             const message = document.getElementById('message').value;
-            
+            const submitBtn = contactForm.querySelector('button[type="submit"]');
+
+            if (typeof emailjs === 'undefined') {
+                formMessage.className = 'mt-3 text-center error';
+                formMessage.textContent = `Opening your email app… If nothing happens, email me at ${CONTACT_EMAIL}.`;
+                formMessage.style.display = 'block';
+                openMailDraft(name, email, subject, message);
+                return;
+            }
+
+            submitBtn.disabled = true;
+
             // Show sending message
             formMessage.className = 'mt-3 text-center sending';
             formMessage.textContent = 'Sending your message...';
@@ -136,11 +166,12 @@ function initContactForm() {
                 from_email: email,
                 subject: subject,
                 message: message,
-                to_email: 'zalakjoishar@gmail.com' // Your receiving email
+                reply_to: email,
+                to_email: CONTACT_EMAIL
             };
-            
+
             // Send email using EmailJS
-            emailjs.send('service_7r9paev', 'template_pi4ou85', templateParams)
+            emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
                 .then(function(response) {
                     // Success
                     formMessage.className = 'mt-3 text-center success';
@@ -154,8 +185,11 @@ function initContactForm() {
                 }, function(error) {
                     // Error
                     formMessage.className = 'mt-3 text-center error';
-                    formMessage.textContent = 'Oops! Something went wrong. Please try again or email me directly at zalakjoishar@gmail.com';
-                    console.error('EmailJS Error:', error);
+                    formMessage.textContent = `Oops! Something went wrong. Please try again or email me directly at ${CONTACT_EMAIL}`;
+                    console.error('EmailJS Error:', error && error.status, error && error.text);
+                })
+                .finally(function() {
+                    submitBtn.disabled = false;
                 });
         });
     }
